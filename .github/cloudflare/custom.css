@@ -6,15 +6,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&family=Noto+Sans+SC:wght@100..900&display=swap');
 
 @font-face {
-  font-family: 'Macintosh Skeletal';
-  src: url('https://static.lucas04.top/MacintoshSkeletalJoined/MacintoshSkeletalVariableJoined-Bold.woff2')
-    format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'Maple Mono Normal';
   src: url('https://static.lucas04.top/MapleMono/MapleMono-Regular.woff2') format('woff2');
   font-weight: 400;
@@ -94,12 +85,6 @@ textarea {
     -apple-system,
     'Segoe UI',
     sans-serif;
-}
-
-h1,
-h2,
-h3 {
-  font-family: 'Macintosh Skeletal', 'Google Sans Flex', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
 }
 
 code,
