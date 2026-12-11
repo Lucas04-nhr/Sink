@@ -9,7 +9,8 @@
     "NUXT_CF_ACCESS_AUD": "d9a2c486e92eb8078828f35895d0f210311d74ee0f87f715cae7acdf92e9b28b",
     "NUXT_ADMIN_EMAILS": "lucas@lucas04.top",
     "NUXT_PUBLIC_HOME_URL": "https://blog.lucas04.top",
-    "NUXT_NOT_FOUND_REDIRECT": "https://blog.lucas04.top/about/"
+    "NUXT_NOT_FOUND_REDIRECT": "https://blog.lucas04.top/about/",
+    "NUXT_OUTBOUND_TRUSTED_ORIGINS": "https://blog.lucas04.top,https://static.lucas04.top,https://github.com,https://linktr.ee"
   },
   "observability": {
     "enabled": true,
