@@ -54,6 +54,10 @@ jobs:
       - name: Apply fork deploy settings
         run: cp .github/cloudflare/deploy.env .env
 
+      # Title and stylesheet are patched into the checkout, not committed. See the script header.
+      - name: Apply fork branding
+        run: node .github/scripts/apply-fork-customizations.mjs
+
       - name: Build
         run: pnpm build
 
