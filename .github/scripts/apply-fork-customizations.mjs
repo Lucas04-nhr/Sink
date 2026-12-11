@@ -1,4 +1,4 @@
-// Applies fork-only branding before `pnpm build`: the site title, the extra stylesheet and the icons. The
+// Applies fork-only branding before `pnpm build`: the site title, the extra stylesheet, the icons and the sidebar. The
 // upstream files are patched in the CI checkout instead of being edited in git, because a sync from
 // upstream prefers upstream's side of any conflict and would silently drop such edits. Each patch
 // fails the build when its anchor is gone, so an upstream refactor never ships unbranded by accident.
@@ -28,3 +28,16 @@ for (const name of readdirSync('.github/cloudflare/icons')) {
   copyFileSync(`.github/cloudflare/icons/${name}`, `public/${name}`)
   console.log(`Replaced public/${name}`)
 }
+
+// Removes the "buy the author a coffee" button from the dashboard sidebar. The pattern spans the
+// whole menu item, from its opening tag to the closing tag that follows the coffee tooltip.
+const sidebarFile = 'app/components/dashboard/sidebar/NavSecondary.vue'
+const sidebar = readFileSync(sidebarFile, 'utf8')
+const coffeeItem = /[ \t]*<SidebarMenuItem>\s*<SidebarMenuButton[^>]*sidebar\.coffee[\s\S]*?<\/SidebarMenuItem>\n\n?/
+if (!coffeeItem.test(sidebar))
+  throw new Error(`Cannot patch ${sidebarFile}: coffee menu item not found`)
+writeFileSync(sidebarFile, sidebar.replace(coffeeItem, ''))
+console.log(`Patched ${sidebarFile}`)
+
+// The "new version" button points at this fork's upstream sync workflow instead of upstream's releases.
+patch(sidebarFile, 'href="https://github.com/ccbikai/Sink/releases"', 'href="https://github.com/Lucas04-nhr/Sink/actions/workflows/sync_upstream.yml"')
