@@ -41,3 +41,11 @@ console.log(`Patched ${sidebarFile}`)
 
 // The "new version" button points at this fork's upstream sync workflow instead of upstream's releases.
 patch(sidebarFile, 'href="https://github.com/ccbikai/Sink/releases"', 'href="https://github.com/Lucas04-nhr/Sink/actions/workflows/sync_upstream.yml"')
+
+// Drops the outbound origin allowlist (NUXT_OUTBOUND_TRUSTED_ORIGINS) so the link test page and the
+// reverse proxy can reach any target. fetchRedirects still rejects non-public addresses on every hop.
+patch(
+  'server/utils/trusted-outbound.ts',
+  '    if (!origins.includes(target.origin))\n      throw new Error(\'Outbound origin is not trusted\')\n',
+  '',
+)
