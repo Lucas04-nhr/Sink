@@ -4,7 +4,11 @@
   "preview_urls": false,
   "routes": [{ "pattern": "s.lucas04.top", "custom_domain": true }],
   "vars": {
-    "NUXT_CF_ACCOUNT_ID": "2a190a563d8c90115322b4931de73d5c"
+    "NUXT_CF_ACCOUNT_ID": "2a190a563d8c90115322b4931de73d5c",
+    "NUXT_CF_ACCESS_TEAM_DOMAIN": "https://lucas04.cloudflareaccess.com",
+    "NUXT_CF_ACCESS_AUD": "d9a2c486e92eb8078828f35895d0f210311d74ee0f87f715cae7acdf92e9b28b",
+    "NUXT_ADMIN_EMAILS": "lucas@lucas04.top",
+    "NUXT_PUBLIC_HOME_URL": "https://blog.lucas04.top"
   },
   "observability": {
     "enabled": true,
