@@ -1,0 +1,112 @@
+/*
+ * Fork styling, loaded after Sink's own tailwind.css. It only overrides values of tokens that
+ * already exist in app/assets/css/tailwind.css, and borrows the palette, radius and fonts of
+ * blog.lucas04.top.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&family=Noto+Sans+SC:wght@100..900&display=swap');
+
+@font-face {
+  font-family: 'Macintosh Skeletal';
+  src: url('https://static.lucas04.top/MacintoshSkeletalJoined/MacintoshSkeletalVariableJoined-Bold.woff2')
+    format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Maple Mono Normal';
+  src: url('https://static.lucas04.top/MapleMono/MapleMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #fff;
+  --foreground: rgb(60 60 67);
+  --card: #fff;
+  --card-foreground: rgb(60 60 67);
+  --popover: #fff;
+  --popover-foreground: rgb(60 60 67);
+  --primary: #306b88;
+  --primary-foreground: #fff;
+  --secondary: #f6f6f7;
+  --secondary-foreground: rgb(60 60 67);
+  --muted: #f6f6f7;
+  --muted-foreground: rgb(60 60 67 / 0.73);
+  --accent: #e7f1f5;
+  --accent-foreground: #1c587d;
+  --border: rgb(100 116 139 / 0.22);
+  --input: rgb(100 116 139 / 0.22);
+  --ring: #51c4d3;
+  --sidebar: #f6f6f7;
+  --sidebar-foreground: rgb(60 60 67);
+  --sidebar-primary: #306b88;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #e7f1f5;
+  --sidebar-accent-foreground: #1c587d;
+  --sidebar-border: rgb(100 116 139 / 0.22);
+  --sidebar-ring: #51c4d3;
+}
+
+.dark {
+  --background: #1b1b1f;
+  --foreground: rgb(255 255 245 / 0.86);
+  --card: #222227;
+  --card-foreground: rgb(255 255 245 / 0.86);
+  --popover: #222227;
+  --popover-foreground: rgb(255 255 245 / 0.86);
+  --primary: #4ab4e8;
+  --primary-foreground: #1b1b1f;
+  --secondary: #2a2a30;
+  --secondary-foreground: rgb(255 255 245 / 0.86);
+  --muted: #2a2a30;
+  --muted-foreground: rgb(235 235 245 / 0.6);
+  --accent: rgb(131 208 218 / 0.2);
+  --accent-foreground: #4ab4e8;
+  --border: rgb(148 163 184 / 0.32);
+  --input: rgb(148 163 184 / 0.32);
+  --ring: #558eaa;
+  --sidebar: #222227;
+  --sidebar-foreground: rgb(255 255 245 / 0.86);
+  --sidebar-primary: #4ab4e8;
+  --sidebar-primary-foreground: #1b1b1f;
+  --sidebar-accent: rgb(131 208 218 / 0.2);
+  --sidebar-accent-foreground: #4ab4e8;
+  --sidebar-border: rgb(148 163 184 / 0.32);
+  --sidebar-ring: #558eaa;
+}
+
+/* `--font-sans` is inlined by Tailwind's `@theme inline`, so the fonts are set on elements. */
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family:
+    'Google Sans Flex',
+    'Noto Sans SC',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Macintosh Skeletal', 'Google Sans Flex', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+}
+
+code,
+kbd,
+pre,
+samp,
+.font-mono {
+  font-family:
+    'Maple Mono Normal', 'Maple Mono NF CN', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
