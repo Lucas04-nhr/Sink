@@ -49,3 +49,8 @@ patch(
   '    if (!origins.includes(target.origin))\n      throw new Error(\'Outbound origin is not trusted\')\n',
   '',
 )
+
+// Opens the link list sorted A-Z instead of newest first. The route state treats the default as
+// "omitted from the URL", so both the store and the query helper must agree on it.
+patch('app/composables/links.ts', 'ref<DashboardLinkSort>(\'newest\')', 'ref<DashboardLinkSort>(\'az\')')
+patch('app/utils/dashboard-query.ts', 'DEFAULT_LINK_SORT: DashboardLinkSort = \'newest\'', 'DEFAULT_LINK_SORT: DashboardLinkSort = \'az\'')
