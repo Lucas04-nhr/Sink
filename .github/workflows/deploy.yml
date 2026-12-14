@@ -139,7 +139,7 @@ jobs:
             "- Run: $RUN_URL")"
 
           body="$(jq -n --arg title "$title" --arg desp "$desp" --arg short "$short" \
-            '{title: $title, desp: $desp, short: $short, tags: "GitHub Actions|Sink"}')"
+            '{title: $title, desp: $desp, short: $short, tags: ["GitHub"]}')"
           if ! response="$(curl -sS --max-time 20 -X POST \
             -H 'Content-Type: application/json;charset=utf-8' \
             --data "$body" "https://${uid}.max.ft07.com/${SENDKEY}.send")"; then
