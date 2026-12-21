@@ -1,6 +1,6 @@
 /*
- * Fork styling, loaded after Sink's own tailwind.css. It only overrides values of tokens that
- * already exist in app/assets/css/tailwind.css, and borrows the palette, radius and fonts of
+ * Fork styling, loaded after Sink's own globals.css. It only overrides values of tokens that
+ * already exist in src/styles/globals.css, and borrows the palette, radius and fonts of
  * blog.lucas04.top.
  */
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&family=Noto+Sans+SC:wght@100..900&display=swap');
@@ -70,20 +70,19 @@
   --sidebar-ring: #558eaa;
 }
 
-/* `--font-sans` is inlined by Tailwind's `@theme inline`, so the fonts are set on elements. */
+/*
+ * `--font-sans` is inlined by Tailwind's `@theme inline`, so the fonts are set on elements, and on
+ * the class that card and dialog titles use.
+ */
 html,
 body,
 button,
 input,
 select,
-textarea {
+textarea,
+.font-heading {
   font-family:
-    'Google Sans Flex',
-    'Noto Sans SC',
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
+    'Google Sans Flex', 'Noto Sans SC', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
     sans-serif;
 }
 
@@ -93,5 +92,6 @@ pre,
 samp,
 .font-mono {
   font-family:
-    'Maple Mono Normal', 'Maple Mono NF CN', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    'Maple Mono Normal', 'Maple Mono NF CN', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
 }
