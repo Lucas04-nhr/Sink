@@ -1,27 +1,44 @@
-// Applies fork-only branding before `pnpm build`: the site title, the extra stylesheet, the icons and the sidebar. The
-// upstream files are patched in the CI checkout instead of being edited in git, because a sync from
-// upstream prefers upstream's side of any conflict and would silently drop such edits. Each patch
-// fails the build when its anchor is gone, so an upstream refactor never ships unbranded by accident.
-// Run it from the repository root.
+// Applies fork-only changes before `pnpm build`: the site title, the extra stylesheet, the icons, the
+// sidebar and the Worker settings. The upstream files are patched in the CI checkout instead of being
+// edited in git, because a sync from upstream prefers upstream's side of any conflict and would
+// silently drop such edits. Each patch fails the build when its anchor is gone, so an upstream
+// refactor never ships unbranded by accident. Run it from the repository root.
 import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const SITE_TITLE = 'Sink self-hosted'
+const SYNC_WORKFLOW_URL = 'https://github.com/Lucas04-nhr/Sink/actions/workflows/sync_upstream.yml'
 
 function patch(file, from, to) {
   const source = readFileSync(file, 'utf8')
-  if (!source.includes(from))
-    throw new Error(`Cannot patch ${file}: anchor not found: ${from}`)
-  writeFileSync(file, source.replace(from, to))
+  const found = typeof from === 'string' ? source.includes(from) : from.test(source)
+  if (!found) throw new Error(`Cannot patch ${file}: anchor not found: ${from}`)
+  writeFileSync(
+    file,
+    source.replace(from, () => to),
+  )
   console.log(`Patched ${file}`)
 }
 
-patch('app/app.config.ts', 'title: \'Sink\',', `title: '${SITE_TITLE}',`)
+patch('shared/config/app.ts', "title: 'Sink',", `title: '${SITE_TITLE}',`)
 // The page title is `<site title> - Link Shortener with Analytics` upstream; keep only the site title.
-// eslint-disable-next-line no-template-curly-in-string -- the anchor is source code, not a template
-patch('app/app.vue', 'title: `${title} - Link Shortener with Analytics`,', 'title,')
+patch(
+  'src/routes/__root.tsx',
+  '{ title: `${APP_CONFIG.title} - Link Shortener with Analytics` },',
+  '{ title: APP_CONFIG.title },',
+)
 
-copyFileSync('.github/cloudflare/custom.css', 'app/assets/css/fork-custom.css')
-patch('nuxt.config.ts', 'css: [\'@/assets/css/tailwind.css\']', 'css: [\'@/assets/css/tailwind.css\', \'@/assets/css/fork-custom.css\']')
+// Loads the fork stylesheet after Sink's own.
+copyFileSync('.github/cloudflare/custom.css', 'src/styles/fork-custom.css')
+patch(
+  'src/routes/__root.tsx',
+  "import appCss from '@/styles/globals.css?url'\n",
+  "import forkCss from '@/styles/fork-custom.css?url'\nimport appCss from '@/styles/globals.css?url'\n",
+)
+patch(
+  'src/routes/__root.tsx',
+  "{ rel: 'stylesheet', href: appCss },\n",
+  "{ rel: 'stylesheet', href: appCss },\n      { rel: 'stylesheet', href: forkCss },\n",
+)
 
 // Replaces Sink's icons in public/ (tab icon, Apple touch icon, logo) with the fork's own.
 for (const name of readdirSync('.github/cloudflare/icons')) {
@@ -29,28 +46,56 @@ for (const name of readdirSync('.github/cloudflare/icons')) {
   console.log(`Replaced public/${name}`)
 }
 
-// Removes the "buy the author a coffee" button from the dashboard sidebar. The pattern spans the
-// whole menu item, from its opening tag to the closing tag that follows the coffee tooltip.
-const sidebarFile = 'app/components/dashboard/sidebar/NavSecondary.vue'
-const sidebar = readFileSync(sidebarFile, 'utf8')
-const coffeeItem = /[ \t]*<SidebarMenuItem>\s*<SidebarMenuButton[^>]*sidebar\.coffee[\s\S]*?<\/SidebarMenuItem>\n\n?/
-if (!coffeeItem.test(sidebar))
-  throw new Error(`Cannot patch ${sidebarFile}: coffee menu item not found`)
-writeFileSync(sidebarFile, sidebar.replace(coffeeItem, ''))
-console.log(`Patched ${sidebarFile}`)
-
-// The "new version" button points at this fork's upstream sync workflow instead of upstream's releases.
-patch(sidebarFile, 'href="https://github.com/ccbikai/Sink/releases"', 'href="https://github.com/Lucas04-nhr/Sink/actions/workflows/sync_upstream.yml"')
-
-// Drops the outbound origin allowlist (NUXT_OUTBOUND_TRUSTED_ORIGINS) so the link test page and the
-// reverse proxy can reach any target. fetchRedirects still rejects non-public addresses on every hop.
+// Removes the "buy the author a coffee" button from the dashboard sidebar, along with the imports
+// that only it uses. The pattern spans the whole menu item.
+const sidebarFile = 'src/components/dashboard/sidebar/NavSecondary.tsx'
 patch(
-  'server/utils/trusted-outbound.ts',
-  '    if (!origins.includes(target.origin))\n      throw new Error(\'Outbound origin is not trusted\')\n',
+  sidebarFile,
+  /[ \t]*<SidebarMenuItem>\s*<SidebarMenuButton\s+tooltip=\{t\('sidebar\.coffee'\)\}[\s\S]*?<\/SidebarMenuItem>\n\n?/,
   '',
 )
+patch(sidebarFile, 'ArrowUpCircle, Coffee, ', 'ArrowUpCircle, ')
+patch(sidebarFile, "import { APP_CONFIG } from '#shared/config/app'\n", '')
+
+// The "new version" button points at this fork's upstream sync workflow instead of upstream's releases.
+patch(sidebarFile, 'href="https://github.com/ccbikai/Sink/releases"', `href="${SYNC_WORKFLOW_URL}"`)
+
+// Drops the outbound origin allowlist (SINK_OUTBOUND_TRUSTED_ORIGINS) so the link test page and the
+// reverse proxy can reach any target. fetchRedirects still rejects non-public addresses on every hop.
+const outboundFile = 'server/utils/trusted-outbound.ts'
+patch(
+  outboundFile,
+  "    if (!origins.includes(target.origin)) throw new Error('Outbound origin is not trusted')\n",
+  '',
+)
+patch(outboundFile, /  const origins = String\([\s\S]*?\.map\(\(value\) => value\.trim\(\)\)\n/, '')
+patch(outboundFile, "import { getRuntimeConfig } from '../config/runtime'\n", '')
+patch(outboundFile, '  event: H3Event,', '  _event: H3Event,')
 
 // Opens the link list sorted A-Z instead of newest first. The route state treats the default as
 // "omitted from the URL", so both the store and the query helper must agree on it.
-patch('app/composables/links.ts', 'ref<DashboardLinkSort>(\'newest\')', 'ref<DashboardLinkSort>(\'az\')')
-patch('app/utils/dashboard-query.ts', 'DEFAULT_LINK_SORT: DashboardLinkSort = \'newest\'', 'DEFAULT_LINK_SORT: DashboardLinkSort = \'az\'')
+patch('src/stores/useLinksStore.ts', "  sort: 'newest',", "  sort: 'az',")
+patch(
+  'src/lib/dashboard-query.ts',
+  "DEFAULT_LINK_SORT: DashboardLinkSort = 'newest'",
+  "DEFAULT_LINK_SORT: DashboardLinkSort = 'az'",
+)
+
+// Merges worker.override.json (custom domain, workers.dev off, observability) into the Worker
+// settings. Each key replaces upstream's value as a whole. `pnpm build` writes the result to
+// .cloudflare/output/, which `cf deploy --prebuilt` uploads. The cast matters: the type of the Worker's
+// `env` is inferred from this config, and an untyped spread would turn it into `any`.
+patch(
+  'cloudflare.config.ts',
+  "import { bindings, defineConfig, triggers } from 'cf/config'\n",
+  "import { bindings, defineConfig, triggers, type WorkerConfig } from 'cf/config'\n",
+)
+patch(
+  'cloudflare.config.ts',
+  "      triggers: [triggers.scheduled({ schedule: '0 0 * * *' })],\n",
+  `      triggers: [triggers.scheduled({ schedule: '0 0 * * *' })],
+      ...(JSON.parse(
+        readFileSync(new URL('.github/cloudflare/worker.override.json', import.meta.url), 'utf8'),
+      ) as Pick<WorkerConfig, 'domains' | 'workersDev' | 'previewUrls' | 'observability'>),
+`,
+)

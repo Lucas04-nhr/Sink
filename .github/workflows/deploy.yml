@@ -1,4 +1,4 @@
-# Builds Sink on every code change, and deploys it to Cloudflare Workers with Wrangler when the
+# Builds Sink on every code change, and deploys it to Cloudflare Workers with the cf CLI when the
 # change lands on `master` or the workflow is run by hand. Settings specific to this fork (resource
 # IDs, custom domain, workers.dev off) live in .github/cloudflare/, so syncing from upstream never
 # overwrites them.
@@ -50,27 +50,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # `pnpm deploy:config` and `nuxt build` both read .env, which is gitignored upstream.
+      # cloudflare.config.ts and the D1 migration script both read .env, which is gitignored upstream.
       - name: Apply fork deploy settings
         run: cp .github/cloudflare/deploy.env .env
 
-      # Title and stylesheet are patched into the checkout, not committed. See the script header.
-      - name: Apply fork branding
+      # Branding and Worker settings are patched into the checkout, not committed. See the script header.
+      - name: Apply fork customizations
         run: node .github/scripts/apply-fork-customizations.mjs
 
       - name: Build
         run: pnpm build
 
-      # Generates wrangler.deploy.jsonc from wrangler.jsonc and the DEPLOY_* values, then applies
-      # the fork overrides on top.
-      - name: Generate and merge Wrangler config
-        run: |
-          pnpm deploy:config
-          node .github/scripts/merge-wrangler-config.mjs
-
-      # Validates the config and bundles the Worker without needing any credentials.
+      # Checks the build output that `pnpm build` wrote to .cloudflare/output/ without uploading it.
       - name: Dry run
-        run: pnpm exec wrangler deploy .output/server/index.mjs --assets .output/public --config wrangler.deploy.jsonc --dry-run --outdir .wrangler/dry-run
+        run: pnpm exec cf deploy --prebuilt --dry-run
 
       - name: Check deployment credential
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
@@ -92,16 +85,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler d1 migrations apply DB --remote --config wrangler.deploy.jsonc
+        run: pnpm db:migrate:remote
 
-      # Existing Worker secrets and variables (NUXT_SITE_TOKEN, NUXT_CF_API_TOKEN) are kept because
-      # wrangler.jsonc sets keep_vars.
+      # `cf deploy` keeps the Worker's encrypted secrets (NUXT_SITE_TOKEN) but drops plain-text
+      # variables that aren't in the build, so those must be set in .github/cloudflare/deploy.env.
       - name: Deploy to Cloudflare
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy .output/server/index.mjs --assets .output/public --config wrangler.deploy.jsonc --message "GitHub Actions ${GITHUB_SHA::7}"
+        run: pnpm exec cf deploy --prebuilt --message "GitHub Actions ${GITHUB_SHA::7}"
 
       # Sends the result to Server酱 Max. Skipped when the `SERVERCHAN_SENDKEY` secret isn't set. A
       # failed notification only adds a warning; it doesn't fail the deploy.
