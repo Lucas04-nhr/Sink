@@ -54,11 +54,11 @@ patch(
   /[ \t]*<SidebarMenuItem>\s*<SidebarMenuButton\s+tooltip=\{t\('sidebar\.coffee'\)\}[\s\S]*?<\/SidebarMenuItem>\n\n?/,
   '',
 )
-patch(sidebarFile, 'ArrowUpCircle, Coffee, ', 'ArrowUpCircle, ')
+patch(sidebarFile, /\bCoffee,\s*/, '')
 patch(sidebarFile, "import { APP_CONFIG } from '#shared/config/app'\n", '')
 
 // The "new version" button points at this fork's upstream sync workflow instead of upstream's releases.
-patch(sidebarFile, 'href="https://github.com/ccbikai/Sink/releases"', `href="${SYNC_WORKFLOW_URL}"`)
+patch(sidebarFile, 'href={`${APP_CONFIG.github}/releases`}', `href="${SYNC_WORKFLOW_URL}"`)
 
 // Drops the outbound origin allowlist (SINK_OUTBOUND_TRUSTED_ORIGINS) so the link test page and the
 // reverse proxy can reach any target. fetchRedirects still rejects non-public addresses on every hop.
