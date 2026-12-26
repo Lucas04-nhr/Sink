@@ -103,7 +103,10 @@ jobs:
           echo "🔄 Syncing master branch..."
           echo "========================================="
           # git merge -X theirs "upstream/$UPSTREAM_BRANCH" --no-edit
-          git rebase -X ours "upstream/$UPSTREAM_BRANCH" --autosquash --keep-empty --reapply-cherry-picks
+          # Replaying a commit drops its signature, and GitHub marks unsigned commits as Unverified when their author
+          # uses vigilant mode. Hand the replayed commits to the bot, keeping their author dates.
+          git rebase -X ours "upstream/$UPSTREAM_BRANCH" --autosquash --keep-empty --reapply-cherry-picks \
+            --exec 'git commit --amend --no-edit --allow-empty --author="$(git config user.name) <$(git config user.email)>"'
           echo "✅ Branch sync completed"
 
       - name: Check for changes
