@@ -60,16 +60,22 @@ patch(sidebarFile, "import { APP_CONFIG } from '#shared/config/app'\n", '')
 // The "new version" button points at this fork's upstream sync workflow instead of upstream's releases.
 patch(sidebarFile, 'href={`${APP_CONFIG.github}/releases`}', `href="${SYNC_WORKFLOW_URL}"`)
 
-// Drops the outbound origin allowlist (SINK_OUTBOUND_TRUSTED_ORIGINS) so the link test page and the
-// reverse proxy can reach any target. fetchRedirects still rejects non-public addresses on every hop.
+// Drops the outbound origin allowlist (SINK_OUTBOUND_TRUSTED_ORIGINS) so the reverse proxy can reach
+// any target. fetchRedirects still rejects non-public addresses on every hop. The patterns allow for
+// upstream reformatting the check or changing its error class.
 const outboundFile = 'server/utils/trusted-outbound.ts'
 patch(
   outboundFile,
-  "    if (!origins.includes(target.origin)) throw new Error('Outbound origin is not trusted')\n",
+  /[ \t]*if \(!origins\.includes\(target\.origin\)\)\s*throw new \w+\('Outbound origin is not trusted'\)\n/,
   '',
 )
 patch(outboundFile, /  const origins = String\([\s\S]*?\.map\(\(value\) => value\.trim\(\)\)\n/, '')
 patch(outboundFile, "import { getRuntimeConfig } from '../config/runtime'\n", '')
+patch(
+  outboundFile,
+  /import \{ fetchRedirects\b[^}]*\} from '\.\/fetch-redirects'/,
+  "import { fetchRedirects } from './fetch-redirects'",
+)
 patch(outboundFile, '  event: H3Event,', '  _event: H3Event,')
 
 // Opens the link list sorted A-Z instead of newest first. The route state treats the default as
